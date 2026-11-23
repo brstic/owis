@@ -177,6 +177,31 @@ int main(int argc, char **argv) {
     CHECK(has(safetyNote('R', "PASM", "PASM", "Fahrzeug ausregeln auf Niveau"), "SUSPENSION"));
     CHECK(has(safetyNote('W', "Kombiinstrument", "Instrument cluster", "Coding"), "WRITES"));
 
+    // ---- 9. regression against a real recorded car session (Panamera 970; the VIN serial is zeroed in the
+    //        fixture). Guards the on-car decode: genuine freeze-frame values are kept, and unset (all-0xFF)
+    //        env fields read back as "not recorded" instead of being scaled into 16777215 km / 51 V.
+    //        Skipped unless the G1 pack and the fixture are both present (the pack is not shipped).
+    if (has(packPath, "G1") && std::ifstream("tests/fixtures/car_970_scan.ptrace").good()) {
+        ReplayBus rb; CHECK(rb.load("tests/fixtures/car_970_scan.ptrace")); CHECK(rb.open());
+        Engine e3; e3.quick = true; e3.reportDir = tmp; CHECK(e3.loadPack(packPath, err));
+        e3.actScanAll(rb);
+        std::string airEnv; bool airFound = false; const ScanRow *pdc = nullptr;
+        for (auto &r : e3.scan) {
+            if (r.req == 0x715) for (auto &f : r.faults) { if (f.d.code == 0x00440B) { airEnv = f.env; airFound = true; } }
+            if (r.req == 0x70A) pdc = &r;
+        }
+        CHECK(airFound);
+        CHECK(has(airEnv, "Mileage 266752 km")); CHECK(has(airEnv, "Voltage 14.4 V"));
+        CHECK(has(airEnv, "Unlearning counter 255"));                    // real 1-byte counter, not a sentinel
+        CHECK(pdc && !pdc->faults.empty());
+        bool unset = false, nonsense = false;
+        if (pdc) for (auto &f : pdc->faults) { if (has(f.env, "not recorded")) unset = true;
+            if (has(f.env, "16777215") || has(f.env, "51 V")) nonsense = true; }
+        CHECK(unset); CHECK(!nonsense);
+        remove(e3.lastHtml.c_str()); remove(e3.lastTxt.c_str());
+        printf("car-replay: real env values kept, unset fields -> not recorded\n");
+    }
+
     printf(fails ? "%d FAILURE(S)\n" : "ALL ENGINE TESTS PASSED\n", fails);
     return fails ? 1 : 0;
 }

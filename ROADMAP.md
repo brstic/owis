@@ -35,14 +35,21 @@ that goal; the work is not finished until a workshop never has to reach for PIWI
 ## Next — ranked
 
 ### 1. On-car confirmation (needs a car / bench)
-- [ ] Spot-check each line's CAN ids and a few services against a real car or a known-good log (a recorded session
-      from the app is enough: `OWIS_trace_*.ptrace`).
-- [ ] Confirm the `0x27` exchange on real control units (protocol plumbing is verified on the simulator, the key
-      maths against the PIWIS vectors) — PASM / cluster (UDS) and PDK (KWP2000) first.
-- [ ] Confirm the K-line init and timing on a 996/986 and a Cayenne 955.
+**First car confirmed — Panamera 970, 2026-11-23** (recorded session in `tests/fixtures/car_970_scan.ptrace`,
+VIN serial zeroed). VIN auto-detect, scan of ~20 control units (UDS + KWP mixed), full freeze-frame decode,
+clear-all and live data all worked; the coding unlock succeeded on a live unit (see below).
+- [x] Spot-check each line's CAN ids and a few services against a real car or a known-good log — **done for G1**
+      (every fitted Panamera 970 unit answered on the expected id; others not fitted timed out). Other lines still
+      need their own car / `OWIS_trace_*.ptrace`.
+- [x] Confirm the `0x27` exchange on real control units — **done on a real car** for the parking assistant (UDS,
+      `ASAM_seedkey_PDC`): seed `A1 65 80 A0` → key `A1 66 97 17` from `owis.keys`, accepted (`67 04`). The key file
+      we build offline unlocks a live unit. Still to confirm per family: PASM / cluster (UDS) and PDK (KWP2000).
+- [ ] Confirm the K-line init and timing on a 996/986 and a Cayenne 955 (the 970 is all-CAN; fast-init attempts
+      correctly timed out, so nothing to confirm there).
 - [ ] Confirm the VW TP 2.0 addresses of the sub-bus units (standard VW addresses, marked "not yet confirmed" in the app).
 - [ ] Run each guided job once on a car of each line and adjust its wording from what the car shows.
-- [ ] Confirm the coding unlock on a real unit of each seed/key algorithm family.
+- [ ] Confirm the coding **write** (unlock is confirmed; an actual `0x2E` write on a car is not yet) on a real unit
+      of each seed/key algorithm family.
 - [ ] Find the TP 2.0 address of the rear differential lock (Quersperre) - not in the database.
 
 ### 2. Coding coverage

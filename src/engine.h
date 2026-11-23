@@ -204,6 +204,14 @@ public:
             if (v.name == "Minute") { mi = num(v); continue; }
             if (v.name == "Second") { se = num(v); flush(); continue; }
             if (v.text.empty()) continue;
+            // A control unit that never recorded this freeze-frame field reads it back as all-ones (0xFF...).
+            // Don't scale that into a nonsense value (16777215 km, 51 V); show it as not recorded. Multi-byte
+            // sentinels are unambiguous; for a single byte only voltage qualifies (51 V is physically impossible),
+            // so genuine 1-byte counters that legitimately reach 255 are left untouched.
+            double rw = v.raw;
+            bool unset = (rw == 65535.0 || rw == 16777215.0 || rw == 4294967295.0) ||
+                         (rw == 255.0 && (v.unit == "V" || v.unit == "Volt"));
+            if (unset) { add(v.name + " not recorded"); continue; }
             add(v.name + " " + v.text + (v.unit.empty() ? "" : " " + v.unit));
         }
         flush();
