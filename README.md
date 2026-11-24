@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/protocols-UDS%20·%20KWP2000%20·%20ISO--TP%20·%20K--line%20·%20VW%20TP%202.0-333?style=flat-square" alt="Protocols">
   <img src="https://img.shields.io/badge/vehicles-13%20Porsche%20lines-333?style=flat-square" alt="13 vehicle lines">
   <img src="https://img.shields.io/badge/language-C%2B%2B17-00599C?style=flat-square&logo=cplusplus&logoColor=white" alt="C++17">
-  <img src="https://img.shields.io/badge/status-not%20yet%20tested%20on%20a%20car-orange?style=flat-square" alt="Status">
+  <img src="https://img.shields.io/badge/status-tested%20on%20a%20car-brightgreen?style=flat-square" alt="Status">
 </p>
 
 <p align="center">
@@ -32,11 +32,13 @@
 
 ---
 
-> [!IMPORTANT]
-> **Status: not yet tested on a car.** Every layer is tested end to end against a simulated car — down to the CAN
-> frames, through the real J2534 API and through a simulated serial adapter (see [Testing](#testing)). Addresses,
-> functions and fault catalogues come from each vehicle line's diagnostic database. Please report what you see:
-> every session is recorded to `OWIS_trace_*.ptrace`, and that file is the most useful thing to attach to an issue.
+> [!NOTE]
+> **Confirmed on a car — Panamera 970, 2026-11-23.** A real run detected the car from its VIN, scanned every control
+> unit and read their faults with freeze-frame data, cleared fault memory, read live values, and the coding **seed/key
+> unlock (`0x27`)** succeeded on a live control unit. Every layer is also tested end to end against a simulated car —
+> down to the CAN frames, through the real J2534 API and a simulated serial adapter (see [Testing](#testing)). K-line,
+> the other vehicle lines and a coding *write* still want more on-car confirmation (see the roadmap). Please report
+> what you see: every session is recorded to `OWIS_trace_*.ptrace`, the most useful thing to attach to an issue.
 
 ## Contents
 
