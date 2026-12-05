@@ -48,8 +48,8 @@ clear-all and live data all worked; the coding unlock succeeded on a live unit (
       correctly timed out, so nothing to confirm there).
 - [ ] Confirm the VW TP 2.0 addresses of the sub-bus units (standard VW addresses, marked "not yet confirmed" in the app).
 - [ ] Run each guided job once on a car of each line and adjust its wording from what the car shows.
-- [ ] Confirm the coding **write** (unlock is confirmed; an actual `0x2E` write on a car is not yet) on a real unit
-      of each seed/key algorithm family.
+- [ ] Confirm the coding **write** on a real unit of each seed/key algorithm family. Done for the Gateway family
+      (`ASAM_seedkey_Gateway`): battery registration on a Panamera 970, 2026-12-05, written and read back.
 - [ ] Find the TP 2.0 address of the rear differential lock (Quersperre) - not in the database.
 
 ### 2. Coding coverage

@@ -36,8 +36,11 @@
 > **Confirmed on a car — Panamera 970, 2026-11-23.** A real run detected the car from its VIN, scanned every control
 > unit and read their faults with freeze-frame data, cleared fault memory, read live values, and the coding **seed/key
 > unlock (`0x27`)** succeeded on a live control unit. Every layer is also tested end to end against a simulated car —
-> down to the CAN frames, through the real J2534 API and a simulated serial adapter (see [Testing](#testing)). K-line,
-> the other vehicle lines and a coding *write* still want more on-car confirmation (see the roadmap). Please report
+> down to the CAN frames, through the real J2534 API and a simulated serial adapter (see [Testing](#testing)).
+> **2026-12-05:** the same engine, in [OWIS for Android](https://github.com/brstic/owis-android) over an OpenPort 2.0,
+> did a real **coding write** on the same car: the new 12 V battery was registered in the Gateway (unlock, write,
+> read back), plus a check and clear of every unit. K-line and the other vehicle lines still want on-car confirmation
+> (see the roadmap). Please report
 > what you see: every session is recorded to `OWIS_trace_*.ptrace`, the most useful thing to attach to an issue.
 
 ## Contents
