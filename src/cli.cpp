@@ -181,8 +181,9 @@ int main(int argc, char **argv) {
         en.onSetOut = [](const std::string &s) { std::string t; for (char ch : s) if (ch != '\r') t += ch; printf("%s", t.c_str()); fflush(stdout); };
         en.runLive(*bus, mi, {ei}, {}, n > 0 ? n : 10);
     } else if (c == "job" && cmd.size() >= 2) {
-        const pk::Job *j = en.findJob(cmd[1]);
-        if (!j) { fprintf(stderr, "job not found for this vehicle: %s (see 'jobs')\n", cmd[1].c_str()); return 2; }
+        const pk::Job *j0 = en.findJob(cmd[1]);
+        if (!j0) { fprintf(stderr, "job not found for this vehicle: %s (see 'jobs')\n", cmd[1].c_str()); return 2; }
+        pk::Job use = en.resolveJob(bus.get(), *j0); const pk::Job *j = &use;   // the variant this car's unit has
         pk::Inputs v = nums(2); std::vector<pk::Inputs> asked; size_t k = 0; int need = 0;
         for (auto &s : j->steps) { int n = Engine::askCount(s); need += n; pk::Inputs a; for (int i = 0; i < n && k < v.size(); i++, k++) a.add(v[k], v.txt[k]); asked.push_back(a); }
         if ((int)v.size() < need) { fprintf(stderr, "job '%s' asks for %d value(s):\n", j->id.c_str(), need);

@@ -173,7 +173,10 @@ JOBS = [
               "battery's part / serial number from its label. Wrong data shortens battery life, so register only a "
               "battery that was really fitted.",
          steps=[dict(mod=r"Gateway|Gatew|DisplUnit", fn=r"Batteriewechsel Technologie zwei|Battery_Adaption|Battery Adaption", sid=(0x2E,),
-                     label="Write the battery data")]),
+                     label="Write the battery data",
+                     # Early Gateways (Panamera 970 up to ~2012, SW 0046 confirmed on a car 2026-12-05) only have the
+                     # older record (DID 000D: size code, maker, serial, part number) and refuse 000E as out of range.
+                     alt=[dict(mod=r"Gateway|Gatew", fn=r"Batteriewechsel alt", sid=(0x2E,), label="Write the battery data (older Gateway)")])]),
 ]
 
 def _sid(svc):
@@ -251,7 +254,14 @@ def resolve(mods, pk, progress=print):
             if hit is None:
                 if st.get("opt"): continue
                 ok = False; break
-            steps.append([hit[0], hit[1], 1 if any(v is None for v in hit[2]) else 0, hit[2], st.get("label", "")])
+            row = [hit[0], hit[1], 1 if any(v is None for v in hit[2]) else 0, hit[2], st.get("label", "")]
+            alts = []
+            for a in st.get("alt", []):
+                ah = find_step(mods, a, pk)
+                if ah is not None and ah[0] == hit[0]:          # an alternative lives in the same unit
+                    alts.append([ah[0], ah[1], 1 if any(v is None for v in ah[2]) else 0, ah[2], a.get("label", "")])
+            if alts: row.append(alts)
+            steps.append(row)
         if ok and steps:
             out.append({"id": j["id"], "t": j["title"], "d": j["desc"], "w": j.get("warn", ""), "steps": steps})
             progress("  job %-28s %s" % (j["id"], "; ".join("%s #%d %s" % (mods[s[0]]["k"], s[1], s[3]) for s in steps)))
