@@ -428,12 +428,12 @@ def build(proj, platform, title, lang="en", progress=print):
                     base = re.sub(r"^BV_", "", name)
                     nice = vw_name(name, tlinks.get(base) or tlinks.get(re.sub(r"_\w+$", "", base)))
             m = {"k": name, "n": pk.L(nice) if nice else pk.S(ln, name), "ids": [list(p) for p in ids[:3]], "p": proto, "svc": [], "dtc": [],
-                 "_seen": set(), "_dtcseen": set(), "dbs": [], "_src": [], "_cod": cod_algo}
+                 "_seen": set(), "_dtcseen": set(), "dbs": [], "_src": [], "_cod": cod_algo, "_at": {}, "_dbm": []}
             if kl: m["link"] = 1; m["kl"] = kl; m["p"] = 2
             if tplinks: m["_tp"] = tplinks
             if pr: groups[pr] = m
             else: nocan.append(m)
-        m["dbs"].append(name)
+        m["dbs"].append(name); bit = 1 << (len(m["dbs"]) - 1)
         if "sa" not in m:
             sa = security_level(svcs)
             if sa: m["sa"] = sa
@@ -447,7 +447,9 @@ def build(proj, platform, title, lang="en", progress=print):
                         m["_env"] = [pk.L("Fault environment data"), "E", "ENVREAD", 1, [[-1, 0, 0, 8, 0x19, -1], [-1, 1, 0, 8, 0x06, -1]], ep]
                     break
         for s in svcs:
-            if s["sn"] in m["_seen"]: continue
+            if s["sn"] in m["_seen"]:
+                if s["sn"] in m["_at"]: m["_dbm"][m["_at"][s["sn"]]] |= bit       # the same function in this unit version too
+                continue
             m["_seen"].add(s["sn"])
             sid = s["request"][0].get("const") if s["request"] else None
             if sid == 0x29 or re.search(r"(?<![A-Za-z])SFD(?![a-z])|Schutz.?Fahrzeug.?Diagnose|protection.?of.?vehicle.?diagnosis", s["sn"] + " " + s["ln"], re.I):
@@ -458,7 +460,7 @@ def build(proj, platform, title, lang="en", progress=print):
             mask = 0
             for x in s["sessions"]: mask |= SESS.get(x, 0)
             sec = 1 if any("Codier" in x or "CODIER" in x for x in s.get("security", [])) else 0
-            m["_src"].append((s["sn"], s["ln"]))
+            m["_src"].append((s["sn"], s["ln"])); m["_at"][s["sn"]] = len(m["svc"]); m["_dbm"].append(bit)
             m["svc"].append([pk.S(svc_name(s["ln"], s["sn"]), s["sn"]), category(s.get("semantic"), s.get("class"), sid),
                              s.get("semantic", ""), (mask or 1) | (sec << 8), pk.params(s["request"]), pk.params(s.get("response"))])
         for disp, txt in sorted(dtcs.items()):
@@ -488,7 +490,11 @@ def build(proj, platform, title, lang="en", progress=print):
     std = json.loads(sig.most_common(1)[0][0]) if sig else None
     nown = nstd = 0
     for m in mods:
-        m.pop("_seen", None); m.pop("_dtcseen", None); m.pop("_src", None)
+        m.pop("_seen", None); m.pop("_dtcseen", None); m.pop("_src", None); m.pop("_at", None)
+        dbm = m.pop("_dbm", [])
+        if len(m.get("dbs", [])) > 1:              # several unit versions in one module: which ones have each function
+            for sv, b in zip(m["svc"], dbm):               # (the app finds out which version is fitted, see Engine::variants)
+                if len(sv) == 6: sv.append(b)            # TP 2.0 copies share the list: once only
         env = m.pop("_env", None); had = m.pop("_envsvc", False)
         if env: nown += 1
         elif had and std:
